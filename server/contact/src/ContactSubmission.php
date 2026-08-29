@@ -7,6 +7,19 @@ namespace TherapyWebsite\Contact;
 final class ContactSubmission
 {
     /** @var array<string, string> */
+    private const REQUEST_TYPES = [
+        'kennenlernen' => 'Kostenloses Kennenlerngespräch (15 Min.)',
+        'therapie' => 'Reguläre Therapiesitzung',
+        'frage' => 'Allgemeine Nachricht / Frage',
+    ];
+
+    /** @var array<string, string> */
+    private const FORMATS = [
+        'video' => 'Per Video (online)',
+        'telefon' => 'Per Telefon (online)',
+    ];
+
+    /** @var array<string, string> */
     private const TOPICS = [
         'einzeltherapie' => 'Einzeltherapie',
         'paartherapie' => 'Paartherapie',
@@ -20,6 +33,8 @@ final class ContactSubmission
         public string $phone,
         public string $topic,
         public string $message,
+        public string $requestType = 'kennenlernen',
+        public string $preferredFormat = 'video',
     ) {
     }
 
@@ -31,6 +46,15 @@ final class ContactSubmission
         $phone = self::text($payload, 'phone');
         $topic = self::text($payload, 'topic');
         $message = self::text($payload, 'message', true);
+        $requestType = self::text($payload, 'request_type');
+        if ($requestType === '') {
+            $requestType = 'kennenlernen';
+        }
+        $preferredFormat = self::text($payload, 'preferred_format');
+        if ($preferredFormat === '') {
+            $preferredFormat = 'video';
+        }
+
         $errors = [];
 
         if ($name === '' || self::length($name) > 120 || self::hasHeaderBreak($name)) {
@@ -44,6 +68,14 @@ final class ContactSubmission
             || filter_var($email, FILTER_VALIDATE_EMAIL) === false
         ) {
             $errors['email'] = 'Bitte geben Sie eine gültige E-Mail-Adresse ein.';
+        }
+
+        if (!array_key_exists($requestType, self::REQUEST_TYPES)) {
+            $errors['request_type'] = 'Bitte wählen Sie eine gültige Anfrageart aus.';
+        }
+
+        if (!array_key_exists($preferredFormat, self::FORMATS)) {
+            $errors['preferred_format'] = 'Bitte wählen Sie ein gültiges Gesprächsformat aus.';
         }
 
         if ($phone !== '' && (self::length($phone) > 50 || self::hasHeaderBreak($phone))) {
@@ -66,12 +98,22 @@ final class ContactSubmission
             throw new ValidationException($errors);
         }
 
-        return new self($name, $email, $phone, $topic, $message);
+        return new self($name, $email, $phone, $topic, $message, $requestType, $preferredFormat);
     }
 
     public function topicLabel(): string
     {
         return self::TOPICS[$this->topic];
+    }
+
+    public function requestTypeLabel(): string
+    {
+        return self::REQUEST_TYPES[$this->requestType] ?? $this->requestType;
+    }
+
+    public function preferredFormatLabel(): string
+    {
+        return self::FORMATS[$this->preferredFormat] ?? $this->preferredFormat;
     }
 
     /** @param array<string, mixed> $payload */

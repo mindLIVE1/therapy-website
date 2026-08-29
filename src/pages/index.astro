@@ -13,8 +13,9 @@ import pflanzeImg from "@/assets/pflanze.png";
 import momentImg from "@/assets/moment-natur.png";
 
 const heroChips = [
+  { icon: "heart", label: "15 Min. kostenloses Kennenlernen (online)" },
   { icon: "lock", label: "100 % vertraulich & DSGVO-konform" },
-  { icon: "video", label: "Per Video, Telefon oder Text, deutschlandweit" },
+  { icon: "video", label: "Online per Video oder Telefon, deutschlandweit" },
 ];
 
 const themes = [
@@ -29,22 +30,26 @@ const themes = [
 const steps = [
   {
     icon: "speech",
-    title: "Kontakt aufnehmen",
-    text: "Schreiben Sie mir über das Kontaktformular oder per E-Mail. Ich melde mich zeitnah persönlich zurück, beantworte offene Fragen und wir finden gemeinsam einen passenden Termin. Oft auch kurzfristig.",
+    title: "Kostenloses Kennenlernen",
+    text: "In einem unverbindlichen 15-minütigen Gespräch online per Video oder Telefon lernen wir uns kennen, besprechen Ihr Anliegen und prüfen gemeinsam, ob die Chemie stimmt.",
   },
   {
     icon: "compass",
     title: "Erstgespräch & Orientierung",
-    text: "In der ersten Sitzung lernen wir uns kennen und widmen uns bereits Ihrem Anliegen. Wir klären Ihre aktuelle Situation, Ihre Ziele und Ihren Auftrag an die Therapie. Oft entstehen dabei schon erste neue Perspektiven und spürbare Entlastung.",
+    text: "In der ersten regulären Sitzung widmen wir uns ausführlich Ihrem Anliegen. Wir klären Ihre Situation, Ihre Ziele und Ihren Auftrag. Oft entstehen dabei schon erste neue Perspektiven.",
   },
   {
     icon: "bloom",
     title: "Verstehen. Verändern. Festigen.",
-    text: "Gemeinsam verstehen wir die Zusammenhänge hinter Ihren Belastungen, erkennen wiederkehrende Muster und entwickeln neue Handlungsmöglichkeiten. Schritt für Schritt entsteht mehr Klarheit, Selbstvertrauen und nachhaltige Veränderung.",
+    text: "Gemeinsam verstehen wir die Zusammenhänge hinter Ihren Belastungen, erkennen wiederkehrende Muster und entwickeln neue Handlungsmöglichkeiten – Schritt für Schritt in Ihrem Tempo.",
   },
 ];
 
 const faqs = [
+  {
+    q: "Wie läuft das kostenlose Kennenlerngespräch ab?",
+    a: "Das 15-minütige Kennenlerngespräch ist für Sie komplett kostenlos und unverbindlich. Wir sprechen online per Video-Plattform (oder auf Wunsch per Online-Telefon). Sie können kurz schildern, was Sie beschäftigt, Fragen stellen und wir schauen gemeinsam, ob ich die passende Begleitung für Sie bin.",
+  },
   {
     q: "Wie schnell bekomme ich einen Termin?",
     a: "In der Regel kann ich kurzfristig Termine anbieten. Schreiben Sie mir einfach über das Kontaktformular oder per E-Mail. Ich melde mich zeitnah persönlich bei Ihnen zurück und wir finden gemeinsam einen passenden Termin.",
@@ -131,8 +136,8 @@ const jsonLd = {
         </p>
 
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/kontakt#termin" class="btn btn-primary">
-            Erstgespräch anfragen
+          <a href="/kontakt?typ=kennenlernen#termin" class="btn btn-primary">
+            Kostenloses Kennenlerngespräch (15 Min.)
           </a>
           <a href="/kontakt" class="btn btn-outline">
             <Icon name="mail" class="h-5 w-5" />
@@ -256,7 +261,7 @@ const jsonLd = {
           <a href="/ueber-mich" class="btn btn-forest">
             Mehr über mich &amp; meinen Ansatz
           </a>
-          <a href="/kontakt#termin" class="link-arrow self-center">
+          <a href="/kontakt?typ=kennenlernen#termin" class="link-arrow self-center">
             Lieber direkt anfragen
             <Icon name="arrow-right" class="h-4 w-4" />
           </a>
@@ -320,7 +325,7 @@ const jsonLd = {
           </p>
         </div>
         <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
-          <a href="/kontakt#termin" class="btn btn-light">Erstgespräch anfragen</a>
+          <a href="/kontakt?typ=kennenlernen#termin" class="btn btn-light">Kostenloses Kennenlerngespräch</a>
           <a href="/kontakt" class="btn btn-outline border-cream/40 !text-cream hover:!bg-white/10">
             Kontakt aufnehmen
           </a>
@@ -338,8 +343,8 @@ const jsonLd = {
           title="Häufige Fragen – kurz beantwortet"
           lead="Ihre Frage war nicht dabei? Schreiben Sie mir gerne unverbindlich. Ich beantworte Ihre Fragen persönlich und melde mich in der Regel innerhalb kurzer Zeit zurück."
         />
-        <a href="/kontakt#termin" class="link-arrow mt-6 inline-flex">
-          Termin anfragen
+        <a href="/kontakt?typ=kennenlernen#termin" class="link-arrow mt-6 inline-flex">
+          Kennenlerngespräch anfragen
           <Icon name="arrow-right" class="h-4 w-4" />
         </a>
       </div>
@@ -387,7 +392,7 @@ const jsonLd = {
             für Sie. Der erste Schritt ist kleiner, als er sich anfühlt.
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
-            <a href="/kontakt#termin" class="btn btn-light">Termin anfragen</a>
+            <a href="/kontakt?typ=kennenlernen#termin" class="btn btn-light">15 Min. Kennenlerngespräch</a>
             <a href={`mailto:${site.email}`} class="btn btn-outline border-cream/40 !text-cream hover:!bg-white/10">
               <Icon name="mail" class="h-5 w-5" />
               Per E-Mail schreiben

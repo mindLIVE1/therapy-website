@@ -45,8 +45,8 @@ export const site = {
   email: isDemo
     ? "erika.mustermann@example.com"
     : configuredContactEmail || "info@elena-roehrborn.de",
-  // No external booking tool is used — all CTAs lead to the contact form.
-  bookingUrl: "/kontakt#termin",
+  // No external booking tool is used — all primary CTAs lead to the free intro on the contact form.
+  bookingUrl: "/kontakt?typ=kennenlernen#termin",
   // Optional phone — leave empty to hide it everywhere.
   phone: "",
   city: "Online · deutschland- & europaweit",

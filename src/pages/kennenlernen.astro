@@ -1,0 +1,17 @@
+---
+// Redirect shortcut for elena-roehrborn.de/kennenlernen
+// Useful for social media, business cards, and email signatures.
+return Astro.redirect("/kontakt?typ=kennenlernen#termin", 302);
+---
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="0;url=/kontakt?typ=kennenlernen#termin" />
+    <link rel="canonical" href="https://www.elena-roehrborn.de/kontakt" />
+    <title>Weiterleitung zum Kennenlerngespräch...</title>
+  </head>
+  <body>
+    <p>Weiterleitung zum <a href="/kontakt?typ=kennenlernen#termin">kostenlosen Kennenlerngespräch</a>...</p>
+  </body>
+</html>

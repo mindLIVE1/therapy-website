@@ -45,8 +45,8 @@ const reassurances = [
         data-state="idle"
       >
         <div id="form-content" class="form-content">
-          <h2 class="text-2xl">Terminanfrage</h2>
-          <p class="mt-2 text-taupe-ink/80">
+          <h2 id="form-heading" class="text-2xl">Terminanfrage</h2>
+          <p id="form-description" class="mt-2 text-taupe-ink/80">
             Name und E-Mail sind für eine Antwort erforderlich. Telefonnummer
             und Nachricht können Sie freiwillig ergänzen.
           </p>
@@ -67,6 +67,78 @@ const reassurances = [
                 <input type="text" name="website" tabindex="-1" autocomplete="off" />
               </label>
             </div>
+
+            <!-- Anfragetyp Auswahl -->
+            <fieldset class="mb-5">
+              <legend class="font-display text-sm font-semibold text-ink">Art der Anfrage *</legend>
+              <div class="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label class="request-type-card relative flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-cream p-3.5 transition-all hover:border-forest/50 has-[:checked]:border-forest has-[:checked]:bg-sage-mist/70 has-[:checked]:shadow-sm">
+                  <input
+                    type="radio"
+                    name="request_type"
+                    value="kennenlernen"
+                    class="mt-1 text-forest focus:ring-forest/30"
+                  />
+                  <div>
+                    <span class="block font-display text-sm font-semibold text-ink">Kostenloses Kennenlernen</span>
+                    <span class="block text-xs text-taupe-soft">15 Min. · 0 € · unverbindlich</span>
+                  </div>
+                </label>
+                <label class="request-type-card relative flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-cream p-3.5 transition-all hover:border-forest/50 has-[:checked]:border-forest has-[:checked]:bg-sage-mist/70 has-[:checked]:shadow-sm">
+                  <input
+                    type="radio"
+                    name="request_type"
+                    value="therapie"
+                    checked
+                    class="mt-1 text-forest focus:ring-forest/30"
+                  />
+                  <div>
+                    <span class="block font-display text-sm font-semibold text-ink">Reguläre Therapiesitzung</span>
+                    <span class="block text-xs text-taupe-soft">Einzel- oder Paartherapie</span>
+                  </div>
+                </label>
+                <label class="request-type-card relative flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-cream p-3.5 transition-all hover:border-forest/50 has-[:checked]:border-forest has-[:checked]:bg-sage-mist/70 has-[:checked]:shadow-sm">
+                  <input
+                    type="radio"
+                    name="request_type"
+                    value="frage"
+                    class="mt-1 text-forest focus:ring-forest/30"
+                  />
+                  <div>
+                    <span class="block font-display text-sm font-semibold text-ink">Allgemeine Frage</span>
+                    <span class="block text-xs text-taupe-soft">Kurze Information</span>
+                  </div>
+                </label>
+              </div>
+            </fieldset>
+
+            <!-- Gesprächsformat Auswahl -->
+            <fieldset id="format-container" class="mb-5">
+              <legend class="font-display text-sm font-semibold text-ink">Gewünschtes Format *</legend>
+              <div class="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="format-card relative flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-cream px-4 py-3 transition-all hover:border-forest/50 has-[:checked]:border-forest has-[:checked]:bg-sage-mist/70 has-[:checked]:shadow-sm">
+                  <input
+                    type="radio"
+                    name="preferred_format"
+                    value="video"
+                    checked
+                    class="text-forest focus:ring-forest/30"
+                  />
+                  <Icon name="video" class="h-4 w-4 text-forest" />
+                  <span class="text-sm font-medium text-taupe-ink">Per Video (online)</span>
+                </label>
+                <label class="format-card relative flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-cream px-4 py-3 transition-all hover:border-forest/50 has-[:checked]:border-forest has-[:checked]:bg-sage-mist/70 has-[:checked]:shadow-sm">
+                  <input
+                    type="radio"
+                    name="preferred_format"
+                    value="telefon"
+                    class="text-forest focus:ring-forest/30"
+                  />
+                  <Icon name="speech" class="h-4 w-4 text-forest" />
+                  <span class="text-sm font-medium text-taupe-ink">Per Telefon (online)</span>
+                </label>
+              </div>
+            </fieldset>
 
             <div class="grid gap-5 sm:grid-cols-2">
               <div>
@@ -100,7 +172,9 @@ const reassurances = [
 
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
-                <label for="phone" class="font-display text-sm font-semibold text-ink">Telefon (optional)</label>
+                <label for="phone" class="font-display text-sm font-semibold text-ink">
+                  Telefon <span id="phone-indicator" class="font-normal text-taupe-soft">(optional)</span>
+                </label>
                 <input
                   id="phone"
                   name="phone"
@@ -108,11 +182,11 @@ const reassurances = [
                   maxlength="50"
                   autocomplete="tel"
                   class={inputClass}
-                  placeholder="Für einen Rückruf"
+                  placeholder="Für Rückfragen oder Anruf"
                 />
               </div>
               <div>
-                <label for="topic" class="font-display text-sm font-semibold text-ink">Interesse *</label>
+                <label for="topic" class="font-display text-sm font-semibold text-ink">Bereich / Thema *</label>
                 <select id="topic" name="topic" required class={inputClass}>
                   <option value="" selected disabled>Bitte auswählen</option>
                   <option value="einzeltherapie">Einzeltherapie</option>
@@ -128,11 +202,11 @@ const reassurances = [
               <textarea
                 id="message"
                 name="message"
-                rows="5"
+                rows="4"
                 maxlength="2000"
                 aria-describedby="message-warning"
                 class={inputClass}
-                placeholder="Worum geht es? Ein paar Stichworte reichen völlig."
+                placeholder="Worum geht es kurz? Ein paar Stichworte reichen völlig."
               ></textarea>
               <div id="message-warning" class="mt-3 flex items-start gap-2.5 text-sm leading-relaxed text-taupe-ink/80">
                 <Icon name="lock" class="mt-0.5 h-4 w-4 shrink-0 text-forest" />
@@ -256,16 +330,96 @@ const reassurances = [
     const submitButton = document.querySelector<HTMLButtonElement>("#submit-button");
     const submitLabel = document.querySelector<HTMLElement>("#submit-label");
     const resetButton = document.querySelector<HTMLButtonElement>("#form-reset");
+    const formHeading = document.querySelector<HTMLElement>("#form-heading");
+    const formDescription = document.querySelector<HTMLElement>("#form-description");
+    const phoneInput = document.querySelector<HTMLInputElement>("#phone");
+    const phoneIndicator = document.querySelector<HTMLElement>("#phone-indicator");
     const contactEmail = form?.dataset.contactEmail || "info@elena-roehrborn.de";
     const recipientName = form?.dataset.recipientName || "Elena Roehrborn";
     const replyWithin = form?.dataset.replyWithin || "innerhalb von zwei Werktagen";
+
+    // URL Parameter Parsing for Preselection (?typ=kennenlernen&format=telefon&topic=paartherapie)
+    const initFromUrl = () => {
+      if (!form) return;
+      const params = new URLSearchParams(window.location.search);
+      const typ = params.get("typ") || params.get("type") || params.get("anfrage");
+      const format = params.get("format");
+      const topic = params.get("topic") || params.get("thema");
+
+      if (typ) {
+        const typeRadio = form.querySelector<HTMLInputElement>(`input[name="request_type"][value="${CSS.escape(typ)}"]`);
+        if (typeRadio) {
+          typeRadio.checked = true;
+        }
+      }
+
+      if (format) {
+        const formatRadio = form.querySelector<HTMLInputElement>(`input[name="preferred_format"][value="${CSS.escape(format)}"]`);
+        if (formatRadio) {
+          formatRadio.checked = true;
+        }
+      }
+
+      if (topic) {
+        const topicSelect = form.querySelector<HTMLSelectElement>("#topic");
+        if (topicSelect) {
+          topicSelect.value = topic;
+        }
+      }
+
+      updateDynamicFields();
+    };
+
+    const updateDynamicFields = () => {
+      if (!form || !submitLabel || !phoneInput || !phoneIndicator) return;
+      const selectedType = form.querySelector<HTMLInputElement>('input[name="request_type"]:checked')?.value || "therapie";
+      const selectedFormat = form.querySelector<HTMLInputElement>('input[name="preferred_format"]:checked')?.value || "video";
+
+      // Update heading & description
+      if (formHeading && formDescription) {
+        if (selectedType === "kennenlernen") {
+          formHeading.textContent = "Kostenloses Kennenlerngespräch";
+          formDescription.textContent = "Das 15-minütige Kennenlerngespräch ist für Sie komplett kostenlos und unverbindlich. Wir besprechen online per Video oder Telefon, was Sie beschäftigt.";
+        } else if (selectedType === "therapie") {
+          formHeading.textContent = "Terminanfrage";
+          formDescription.textContent = "Name und E-Mail sind für eine Antwort erforderlich. Telefonnummer und Nachricht können Sie freiwillig ergänzen.";
+        } else {
+          formHeading.textContent = "Ihre Nachricht";
+          formDescription.textContent = "Stellen Sie eine Frage oder teilen Sie mir mit, was Sie beschäftigt. Ich melde mich zeitnah persönlich zurück.";
+        }
+      }
+
+      // Update button label
+      if (selectedType === "kennenlernen") {
+        submitLabel.textContent = "Kostenloses Kennenlernen anfragen";
+      } else if (selectedType === "therapie") {
+        submitLabel.textContent = "Erstgespräch anfragen";
+      } else {
+        submitLabel.textContent = "Nachricht senden";
+      }
+
+      // Phone is always optional (sessions are online via platform)
+      phoneInput.required = false;
+      phoneIndicator.textContent = "(optional)";
+      phoneIndicator.className = "font-normal text-taupe-soft";
+    };
+
+    form?.querySelectorAll<HTMLInputElement>('input[name="request_type"], input[name="preferred_format"]').forEach((radio) => {
+      radio.addEventListener("change", updateDynamicFields);
+    });
+
+    initFromUrl();
 
     const setLoading = (loading: boolean) => {
       if (!form || !panel || !submitButton || !submitLabel || !status) return;
       panel.dataset.state = loading ? "loading" : "idle";
       form.setAttribute("aria-busy", loading ? "true" : "false");
       submitButton.disabled = loading;
-      submitLabel.textContent = loading ? "Wird übermittelt" : "Anfrage senden";
+      if (loading) {
+        submitLabel.textContent = "Wird übermittelt";
+      } else {
+        updateDynamicFields();
+      }
       status.textContent = loading ? "Ihre Anfrage wird übermittelt." : "";
     };
 
@@ -308,6 +462,8 @@ const reassurances = [
         email: String(data.get("email") || ""),
         phone: String(data.get("phone") || ""),
         topic: String(data.get("topic") || ""),
+        request_type: String(data.get("request_type") || "kennenlernen"),
+        preferred_format: String(data.get("preferred_format") || "video"),
         message: String(data.get("message") || ""),
         consent: data.get("consent") === "on",
         website: String(data.get("website") || ""),
@@ -332,9 +488,10 @@ const reassurances = [
         }
 
         if (!panel || !formContent || !success || !successHeading || !successMessage) return;
+        const isKennenlernen = payload.request_type === "kennenlernen";
         successMessage.textContent = result.confirmationSent
-          ? `Eine Eingangsbestätigung wurde an Ihre E-Mail-Adresse gesendet. ${recipientName} meldet sich in der Regel ${replyWithin} persönlich bei Ihnen.`
-          : `Ihre Anfrage ist angekommen. ${recipientName} meldet sich in der Regel ${replyWithin} persönlich bei Ihnen. Eine automatische Eingangsbestätigung konnte nicht versendet werden.`;
+          ? `Eine Bestätigung wurde an Ihre E-Mail-Adresse gesendet. ${recipientName} meldet sich in der Regel ${replyWithin} persönlich bei Ihnen, um den Termin für Ihr ${isKennenlernen ? "15-minütiges Kennenlerngespräch" : "Anliegen"} zu vereinbaren.`
+          : `Ihre Anfrage ist angekommen. ${recipientName} meldet sich in der Regel ${replyWithin} persönlich bei Ihnen.`;
         form.inert = true;
         formContent.setAttribute("aria-hidden", "true");
         success.inert = false;
@@ -358,6 +515,7 @@ const reassurances = [
     resetButton?.addEventListener("click", () => {
       if (!form || !panel || !formContent || !success || !errorMessage) return;
       form.reset();
+      initFromUrl();
       form.inert = false;
       formContent.setAttribute("aria-hidden", "false");
       success.inert = true;

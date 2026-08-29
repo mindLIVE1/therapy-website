@@ -19,6 +19,8 @@ final class EmailTemplates
 
         $content = '
           <p class="email-copy" style="margin:0 0 24px;color:#463b32;font-size:16px;line-height:1.7">Über das Kontaktformular ist eine neue Anfrage eingegangen.</p>
+          ' . self::detail('Art der Anfrage', self::escape($submission->requestTypeLabel())) . '
+          ' . self::detail('Gewünschtes Format', self::escape($submission->preferredFormatLabel())) . '
           ' . self::detail('Name', self::escape($submission->name)) . '
           ' . self::detail('E-Mail', self::escape($submission->email)) . '
           ' . self::detail('Telefon', $phone) . '
@@ -30,11 +32,16 @@ final class EmailTemplates
 
         $textMessage = $submission->message !== '' ? $submission->message : 'Keine Nachricht angegeben';
         $siteLabel = $settings['siteLabel'];
+        $subjectPrefix = $submission->requestType === 'kennenlernen'
+            ? "[Kennenlerngespräch - {$submission->preferredFormatLabel()}]"
+            : "[{$submission->requestTypeLabel()}]";
 
         return [
-            'subject' => "Neue Kontaktanfrage über {$siteLabel}",
+            'subject' => "{$subjectPrefix} Neue Anfrage über {$siteLabel}",
             'html' => self::layout('Kontaktformular', 'Neue Kontaktanfrage', $content, $settings),
             'text' => "Neue Kontaktanfrage über {$siteLabel}\n\n"
+                . "Art der Anfrage: {$submission->requestTypeLabel()}\n"
+                . "Gewünschtes Format: {$submission->preferredFormatLabel()}\n"
                 . "Name: {$submission->name}\n"
                 . "E-Mail: {$submission->email}\n"
                 . 'Telefon: ' . ($submission->phone !== '' ? $submission->phone : 'Nicht angegeben') . "\n"
@@ -53,10 +60,22 @@ final class EmailTemplates
         $replyWithin = $settings['replyWithin'];
         $time = self::escape($replyWithin);
         $recipientName = self::escape($settings['recipientName']);
+
+        if ($submission->requestType === 'kennenlernen') {
+            $introHtml = '<p class="email-copy" style="margin:0 0 18px;color:#463b32;font-size:16px;line-height:1.7">vielen Dank für Ihre Anfrage für ein <strong>kostenloses 15-minütiges Kennenlerngespräch</strong> (' . self::escape($submission->preferredFormatLabel()) . '). Ihre Nachricht ist wohlbehalten bei mir eingegangen.</p>'
+                . '<p class="email-copy" style="margin:0;color:#463b32;font-size:16px;line-height:1.7">Ich weiß, dass es manchmal Überwindung kosten kann, den ersten Schritt zu gehen. Umso mehr freue ich mich darauf, Sie kennenzulernen. In der Regel melde ich mich ' . $time . ' persönlich bei Ihnen, um gemeinsam einen passenden Termin zu vereinbaren.</p>';
+            $introText = "vielen Dank für Ihre Anfrage für ein kostenloses 15-minütiges Kennenlerngespräch ({$submission->preferredFormatLabel()}). Ihre Nachricht ist wohlbehalten bei mir eingegangen.\n\n"
+                . "Ich weiß, dass es manchmal Überwindung kosten kann, den ersten Schritt zu gehen. Umso mehr freue ich mich darauf, Sie kennenzulernen. In der Regel melde ich mich {$replyWithin} persönlich bei Ihnen, um gemeinsam einen passenden Termin zu vereinbaren.";
+        } else {
+            $introHtml = '<p class="email-copy" style="margin:0 0 18px;color:#463b32;font-size:16px;line-height:1.7">vielen Dank, dass Sie sich mit Ihrem Anliegen an mich gewandt haben. Ihre Nachricht ist bei mir angekommen.</p>'
+                . '<p class="email-copy" style="margin:0;color:#463b32;font-size:16px;line-height:1.7">Ich weiß, dass es manchmal Überwindung kosten kann, den ersten Schritt zu gehen und Unterstützung zu suchen. Umso wichtiger ist es mir, Ihre Anfrage aufmerksam und persönlich zu beantworten. In der Regel melde ich mich ' . $time . ' bei Ihnen zurück.</p>';
+            $introText = "vielen Dank, dass Sie sich mit Ihrem Anliegen an mich gewandt haben. Ihre Nachricht ist bei mir angekommen.\n\n"
+                . "Ich weiß, dass es manchmal Überwindung kosten kann, den ersten Schritt zu gehen und Unterstützung zu suchen. Umso wichtiger ist es mir, Ihre Anfrage aufmerksam und persönlich zu beantworten. In der Regel melde ich mich {$replyWithin} bei Ihnen zurück.";
+        }
+
         $content = '
           <p class="email-copy" style="margin:0 0 18px;color:#463b32;font-size:16px;line-height:1.7">Guten Tag ' . $name . ',</p>
-          <p class="email-copy" style="margin:0 0 18px;color:#463b32;font-size:16px;line-height:1.7">vielen Dank, dass Sie sich mit Ihrem Anliegen an mich gewandt haben. Ihre Nachricht ist bei mir angekommen.</p>
-          <p class="email-copy" style="margin:0;color:#463b32;font-size:16px;line-height:1.7">Ich weiß, dass es manchmal Überwindung kosten kann, den ersten Schritt zu gehen und Unterstützung zu suchen. Umso wichtiger ist es mir, Ihre Anfrage aufmerksam und persönlich zu beantworten. In der Regel melde ich mich ' . $time . ' bei Ihnen zurück.</p>
+          ' . $introHtml . '
           <div class="email-note" style="margin-top:28px;padding:18px 20px;background-color:#eef1e8;border:1px solid #dfe4d7;border-radius:8px;color:#3f5141;font-size:14px;line-height:1.6">
             Diese Eingangsbestätigung wurde automatisch versendet. Sollten Sie Ihrer Nachricht noch etwas hinzufügen wollen, können Sie gerne direkt auf diese E-Mail antworten.
           </div>
@@ -66,8 +85,7 @@ final class EmailTemplates
             'subject' => 'Vielen Dank für Ihre Nachricht',
             'html' => self::layout($settings['senderName'], 'Vielen Dank für Ihr Vertrauen', $content, $settings),
             'text' => "Guten Tag {$submission->name},\n\n"
-                . "vielen Dank, dass Sie sich mit Ihrem Anliegen an mich gewandt haben. Ihre Nachricht ist bei mir angekommen.\n\n"
-                . "Ich weiß, dass es manchmal Überwindung kosten kann, den ersten Schritt zu gehen und Unterstützung zu suchen. Umso wichtiger ist es mir, Ihre Anfrage aufmerksam und persönlich zu beantworten. In der Regel melde ich mich {$replyWithin} bei Ihnen zurück.\n\n"
+                . "{$introText}\n\n"
                 . "Diese Eingangsbestätigung wurde automatisch versendet. Sollten Sie Ihrer Nachricht noch etwas hinzufügen wollen, können Sie gerne direkt auf diese E-Mail antworten.\n\n"
                 . "Liebe Grüße,\n"
                 . "{$settings['recipientName']}\n\n"

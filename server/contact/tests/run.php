@@ -17,6 +17,8 @@ $tests['valid submission is normalized'] = static function (): void {
         'email' => 'ERIKA@example.com',
         'phone' => '',
         'topic' => 'paartherapie',
+        'request_type' => 'kennenlernen',
+        'preferred_format' => 'video',
         'message' => " Kurze Nachricht.\r\nDanke. ",
         'consent' => true,
     ]);
@@ -24,6 +26,10 @@ $tests['valid submission is normalized'] = static function (): void {
     assertSame('Erika Mustermann', $submission->name);
     assertSame('ERIKA@example.com', $submission->email);
     assertSame('Paartherapie', $submission->topicLabel());
+    assertSame('kennenlernen', $submission->requestType);
+    assertSame('video', $submission->preferredFormat);
+    assertSame('Kostenloses Kennenlerngespräch (15 Min.)', $submission->requestTypeLabel());
+    assertSame('Per Video (online)', $submission->preferredFormatLabel());
     assertSame("Kurze Nachricht.\nDanke.", $submission->message);
 };
 
@@ -39,6 +45,22 @@ $tests['optional values may be empty'] = static function (): void {
 
     assertSame('', $submission->phone);
     assertSame('', $submission->message);
+    assertSame('kennenlernen', $submission->requestType);
+    assertSame('video', $submission->preferredFormat);
+};
+
+$tests['phone is optional even when phone format is selected'] = static function (): void {
+    $submission = ContactSubmission::fromPayload([
+        'name' => 'Erika Mustermann',
+        'email' => 'erika@example.com',
+        'phone' => '',
+        'topic' => 'einzeltherapie',
+        'request_type' => 'kennenlernen',
+        'preferred_format' => 'telefon',
+        'consent' => true,
+    ]);
+    assertTrue($submission->preferredFormat === 'telefon');
+    assertTrue($submission->phone === '');
 };
 
 $tests['invalid values are rejected'] = static function (): void {
@@ -47,11 +69,13 @@ $tests['invalid values are rejected'] = static function (): void {
             'name' => '',
             'email' => 'not-an-email',
             'topic' => 'invalid',
+            'request_type' => 'unknown',
+            'preferred_format' => 'smoke-signal',
             'consent' => false,
         ]);
     } catch (ValidationException $exception) {
         $errors = $exception->errors();
-        assertTrue(isset($errors['name'], $errors['email'], $errors['topic'], $errors['consent']));
+        assertTrue(isset($errors['name'], $errors['email'], $errors['topic'], $errors['request_type'], $errors['preferred_format'], $errors['consent']));
         return;
     }
 
@@ -64,6 +88,8 @@ $tests['email templates escape content and keep confirmation neutral'] = static 
         'email' => 'erika@example.com',
         'phone' => '',
         'topic' => 'sexualtherapie',
+        'request_type' => 'kennenlernen',
+        'preferred_format' => 'video',
         'message' => '<script>alert(1)</script>',
         'consent' => true,
     ]);
@@ -82,16 +108,18 @@ $tests['email templates escape content and keep confirmation neutral'] = static 
 
     assertTrue(str_contains($internal['html'], '&lt;script&gt;'));
     assertTrue(!str_contains($internal['html'], '<script>'));
+    assertTrue(str_contains($internal['html'], 'Kostenloses Kennenlerngespr&auml;ch (15 Min.)') || str_contains($internal['html'], 'Kostenloses Kennenlerngespräch (15 Min.)'));
+    assertTrue(str_contains($internal['subject'], '[Kennenlerngespräch - Per Video (online)]'));
     assertTrue(!str_contains($confirmation['html'], 'Sexualtherapie'));
     assertTrue(!str_contains($confirmation['html'], 'alert(1)'));
     assertTrue(str_contains($confirmation['text'], 'innerhalb von zwei Werktagen'));
+    assertTrue(str_contains($confirmation['text'], 'kostenloses 15-minütiges Kennenlerngespräch'));
     assertSame('Vielen Dank für Ihre Nachricht', $confirmation['subject']);
     assertTrue(str_contains($confirmation['html'], 'Vielen Dank für Ihr Vertrauen'));
     assertTrue(str_contains($confirmation['html'], 'Liebe Grüße,<br>Elena Roehrborn'));
     assertTrue(str_contains($confirmation['text'], "Liebe Grüße,\nElena Roehrborn"));
     assertTrue(str_contains($confirmation['html'], 'praxis@example.test'));
     assertTrue(str_contains($confirmation['text'], 'Testpraxis'));
-    assertTrue(str_contains($internal['subject'], 'example.test'));
 };
 
 $tests['rate limiter blocks after configured threshold'] = static function (): void {

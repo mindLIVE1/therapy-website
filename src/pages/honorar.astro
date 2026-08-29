@@ -34,19 +34,19 @@ const rates = [
 
 const steps = [
   {
-    icon: "mail",
-    title: "Schritt 1 · Kontakt aufnehmen",
-    text: "Schreiben Sie mir über das Kontaktformular oder per E-Mail. Sie müssen noch nicht genau wissen, was Sie sagen möchten, ein paar Worte genügen. Ich melde mich zeitnah bei Ihnen zurück und wir besprechen die nächsten Schritte.",
+    icon: "speech",
+    title: "Schritt 1 · Kostenloses Kennenlernen",
+    text: "15 Minuten online per Video oder Telefon. Wir lernen uns unverbindlich kennen, besprechen Ihr Anliegen und klären offene Fragen.",
   },
   {
     icon: "calendar",
-    title: "Schritt 2 · Termin vereinbaren",
-    text: "Gemeinsam finden wir einen passenden Termin für Ihre erste Sitzung. Vorab klären wir alle organisatorischen Fragen, damit Sie gut vorbereitet starten können.",
+    title: "Schritt 2 · Erste Therapiesitzung",
+    text: "Wenn die Chemie stimmt, vereinbaren wir Ihren ersten regulären Termin und widmen uns vertieft Ihrer Situation und Ihren Zielen.",
   },
   {
     icon: "bloom",
-    title: "Schritt 3 · Erste Therapiesitzung",
-    text: "In der ersten Sitzung lernen wir uns kennen und widmen uns bereits Ihrem Anliegen. Gemeinsam klären wir Ihre aktuelle Situation, Ihre Ziele und Ihren Auftrag an die Therapie. Oft entstehen dabei schon erste neue Perspektiven und spürbare Entlastung.",
+    title: "Schritt 3 · Fortlaufende Begleitung",
+    text: "Schritt für Schritt arbeiten wir an nachhaltiger Veränderung, neuen Impulsen und mehr Klarheit in Ihrem Tempo.",
   },
 ];
 
@@ -134,7 +134,34 @@ const selbstzahler = [
       align="center"
       class="reveal"
     />
-    <div class="mx-auto mt-12 grid max-w-3xl gap-6 sm:grid-cols-2">
+
+    <!-- Kostenloses Kennenlerngespräch Highlight -->
+    <div class="reveal mx-auto mt-10 max-w-3xl rounded-[2rem] border-2 border-forest/20 bg-sage-mist/60 p-7 sm:p-9 shadow-[var(--shadow-card)]">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-forest/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-forest">
+            <Icon name="heart" class="h-3.5 w-3.5" />
+            Unverbindlicher Einstieg
+          </div>
+          <h3 class="mt-3 text-2xl font-semibold text-ink">Kostenloses Kennenlerngespräch</h3>
+          <p class="mt-1 text-taupe-soft text-sm">15 Minuten · Online per Video oder Telefon</p>
+          <p class="mt-3 text-taupe-ink/90 leading-relaxed max-w-md">
+            Lernen Sie mich und meine Arbeitsweise unverbindlich kennen. Wir schauen gemeinsam, ob ich die passende Begleitung für Sie bin – ganz ohne Kosten und ohne Verpflichtung.
+          </p>
+        </div>
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-4 shrink-0">
+          <div class="text-left sm:text-right">
+            <span class="font-display text-4xl font-bold text-forest">0 €</span>
+            <span class="block text-xs text-taupe-soft">15 Minuten</span>
+          </div>
+          <a href="/kontakt?typ=kennenlernen#termin" class="btn btn-primary !px-5 !py-2.5 text-sm whitespace-nowrap">
+            Jetzt anfragen
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mx-auto mt-8 grid max-w-3xl gap-6 sm:grid-cols-2">
       {rates.map((r) => (
         <div
           class:list={[
@@ -296,7 +323,7 @@ const selbstzahler = [
           <p class="mt-3 text-cream/85">Schreiben Sie mir – ich antworte persönlich.</p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a href="/kontakt#termin" class="btn btn-light">Kontakt aufnehmen</a>
+          <a href="/kontakt?typ=kennenlernen#termin" class="btn btn-light">Kennenlerngespräch anfragen</a>
           <a href={`mailto:${site.email}`} class="btn btn-outline border-cream/50 !text-cream hover:!bg-white/10">
             <Icon name="mail" class="h-5 w-5" />
             E-Mail schreiben
