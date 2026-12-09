@@ -11,6 +11,10 @@ import {
 const inputClass =
   "mt-2 w-full rounded-2xl border border-line bg-cream px-4 py-3 text-taupe-ink shadow-inner outline-none transition-colors placeholder:text-taupe-soft/70 focus:border-forest focus:ring-2 focus:ring-forest/20";
 
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+const contactPreview = import.meta.env.DEV && import.meta.env.PUBLIC_CONTACT_PREVIEW === "true";
+const offlinePreview = contactPreview && import.meta.env.PUBLIC_CONTACT_PREVIEW_MODE === "offline";
+
 const reassurances = [
   { icon: "lock", text: "Verschlüsselte Übertragung an das Praxispostfach" },
   { icon: "clock", text: `Antwort in der Regel ${contactReplyWithin}` },
@@ -38,6 +42,18 @@ const reassurances = [
   </section>
 
   <section id="termin" class="container-page scroll-mt-28 pb-10 pt-6 sm:pt-10">
+    {contactPreview && (
+      <div class="mb-6 rounded-2xl border border-forest/30 bg-sage-mist p-5 text-taupe-ink" role="note">
+        <p class="font-display font-semibold">Lokaler Test – es werden keine E-Mails verschickt</p>
+        <p class="mt-2 text-sm leading-relaxed">
+          Erfolgreiche Anfragen und Bestätigungen erscheinen nur im
+          <a href="/__contact-preview" target="_blank" rel="noopener" class="font-semibold text-forest underline underline-offset-2"> lokalen Testpostfach</a>.
+          {offlinePreview
+            ? " Die Sicherheitsprüfung wird nur lokal simuliert; es wird keine Verbindung zu Cloudflare aufgebaut."
+            : " Der Spamschutz verwendet öffentliche Cloudflare-Testschlüssel."}
+        </p>
+      </div>
+    )}
     <div class="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
       <div
         id="form-panel"
@@ -59,6 +75,8 @@ const reassurances = [
             data-contact-email={site.email}
             data-recipient-name={contactRecipientName}
             data-reply-within={contactReplyWithin}
+            data-turnstile-sitekey={turnstileSiteKey}
+            data-contact-preview={contactPreview ? "true" : undefined}
             novalidate
           >
             <div class="absolute left-[-9999px]" aria-hidden="true">
@@ -248,6 +266,19 @@ const reassurances = [
             </div>
 
             <div
+              class="mt-6 text-sm leading-relaxed text-taupe-ink/80"
+            >
+              {offlinePreview && (
+                <p>Lokaler Test: Die Sicherheitsprüfung wird simuliert. Der echte Turnstile-Dienst wird hier nicht aufgerufen.</p>
+              )}
+              <div id="contact-turnstile" class="mt-3" aria-label="Sicherheitsprüfung gegen Spam"></div>
+              <noscript>
+                Zum Absenden ist JavaScript für die Sicherheitsprüfung erforderlich.
+                Sie erreichen mich auch direkt per <a href={`mailto:${site.email}`} class="underline">E-Mail</a>.
+              </noscript>
+            </div>
+
+            <div
               id="form-error"
               class="mt-6 border-l-2 border-clay-deep pl-4 text-sm leading-relaxed text-clay-deep"
               role="alert"
@@ -255,7 +286,7 @@ const reassurances = [
               hidden
             ></div>
 
-            <button id="submit-button" type="submit" class="btn btn-primary mt-7 w-full sm:w-auto">
+            <button id="submit-button" type="submit" class="btn btn-primary mt-7 w-full sm:w-auto" aria-label="Anfrage senden">
               <span id="submit-label">Anfrage senden</span>
               <span class="submit-arrow" aria-hidden="true">
                 <Icon name="arrow-right" class="h-4 w-4" />
@@ -319,6 +350,8 @@ const reassurances = [
   </section>
 
   <script>
+    import { contactProtection } from "@/scripts/turnstile";
+
     const form = document.querySelector<HTMLFormElement>("#kontakt-form");
     const panel = document.querySelector<HTMLElement>("#form-panel");
     const formContent = document.querySelector<HTMLElement>("#form-content");
@@ -337,6 +370,11 @@ const reassurances = [
     const contactEmail = form?.dataset.contactEmail || "info@elena-roehrborn.de";
     const recipientName = form?.dataset.recipientName || "Elena Roehrborn";
     const replyWithin = form?.dataset.replyWithin || "innerhalb von zwei Werktagen";
+    const isContactPreview = form?.dataset.contactPreview === "true";
+    const protection = contactProtection(
+      document.querySelector<HTMLElement>("#contact-turnstile"),
+      form?.dataset.turnstileSitekey || "",
+    );
 
     // URL Parameter Parsing for Preselection (?typ=kennenlernen&format=telefon&topic=paartherapie)
     const initFromUrl = () => {
@@ -389,13 +427,15 @@ const reassurances = [
         }
       }
 
-      // Update button label
-      if (selectedType === "kennenlernen") {
-        submitLabel.textContent = "Kostenloses Kennenlernen anfragen";
-      } else if (selectedType === "therapie") {
-        submitLabel.textContent = "Erstgespräch anfragen";
-      } else {
-        submitLabel.textContent = "Nachricht senden";
+      // Preserve the label's dimensions while the spinner is shown.
+      if (panel?.dataset.state !== "loading") {
+        if (selectedType === "kennenlernen") {
+          submitLabel.textContent = "Kostenloses Kennenlernen anfragen";
+        } else if (selectedType === "therapie") {
+          submitLabel.textContent = "Erstgespräch anfragen";
+        } else {
+          submitLabel.textContent = "Nachricht senden";
+        }
       }
 
       // Phone is always optional (sessions are online via platform)
@@ -415,9 +455,7 @@ const reassurances = [
       panel.dataset.state = loading ? "loading" : "idle";
       form.setAttribute("aria-busy", loading ? "true" : "false");
       submitButton.disabled = loading;
-      if (loading) {
-        submitLabel.textContent = "Wird übermittelt";
-      } else {
+      if (!loading) {
         updateDynamicFields();
       }
       status.textContent = loading ? "Ihre Anfrage wird übermittelt." : "";
@@ -445,6 +483,7 @@ const reassurances = [
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (submitButton?.disabled) return;
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
@@ -467,9 +506,19 @@ const reassurances = [
         message: String(data.get("message") || ""),
         consent: data.get("consent") === "on",
         website: String(data.get("website") || ""),
+        turnstileToken: "",
       };
 
       try {
+        // Keep the build-time DEV guard at the branch itself so Vite removes
+        // the simulator token from published client code entirely.
+        if (import.meta.env.DEV
+          && import.meta.env.PUBLIC_CONTACT_PREVIEW === "true"
+          && import.meta.env.PUBLIC_CONTACT_PREVIEW_MODE === "offline") {
+          payload.turnstileToken = "local-test-valid";
+        } else {
+          payload.turnstileToken = await protection.token();
+        }
         const response = await fetch(form.action, {
           method: "POST",
           credentials: "same-origin",
@@ -478,18 +527,26 @@ const reassurances = [
             "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(20_000),
         });
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok || result.success !== true) {
-          showError(errorForStatus(response.status));
+          // Server validation remains authoritative; never insert response HTML.
+          const fieldErrors = result.errors && typeof result.errors === "object"
+            ? Object.values(result.errors).filter((value): value is string => typeof value === "string")
+            : [];
+          showError(fieldErrors.length ? fieldErrors.join(" ") : errorForStatus(response.status));
           setLoading(false);
           return;
         }
 
         if (!panel || !formContent || !success || !successHeading || !successMessage) return;
+        form.setAttribute("aria-busy", "false");
         const isKennenlernen = payload.request_type === "kennenlernen";
-        successMessage.textContent = result.confirmationSent
+        successMessage.textContent = isContactPreview
+          ? "Ihre Testanfrage wurde im lokalen Testpostfach abgelegt. Dort können Sie auch die Eingangsbestätigung ansehen. Es wurde keine echte E-Mail verschickt."
+          : result.confirmationSent
           ? `Eine Bestätigung wurde an Ihre E-Mail-Adresse gesendet. ${recipientName} meldet sich in der Regel ${replyWithin} persönlich bei Ihnen, um den Termin für Ihr ${isKennenlernen ? "15-minütiges Kennenlerngespräch" : "Anliegen"} zu vereinbaren.`
           : `Ihre Anfrage ist angekommen. ${recipientName} meldet sich in der Regel ${replyWithin} persönlich bei Ihnen.`;
         form.inert = true;
@@ -507,14 +564,18 @@ const reassurances = [
           });
         }, 250);
       } catch (error) {
-        showError(errorForStatus(0));
+        showError(!payload.turnstileToken && error instanceof Error ? error.message : errorForStatus(0));
         setLoading(false);
+      } finally {
+        protection.reset();
       }
     });
 
     resetButton?.addEventListener("click", () => {
       if (!form || !panel || !formContent || !success || !errorMessage) return;
       form.reset();
+      protection.reset();
+      setLoading(false);
       initFromUrl();
       form.inert = false;
       formContent.setAttribute("aria-hidden", "false");
@@ -564,8 +625,15 @@ const reassurances = [
     transform: none;
   }
 
+  #submit-button {
+    position: relative;
+  }
+
   .submit-spinner {
     display: none;
+    position: absolute;
+    inset: 0;
+    margin: auto;
     width: 1rem;
     height: 1rem;
     border: 2px solid rgb(255 255 255 / 45%);
@@ -574,8 +642,9 @@ const reassurances = [
     animation: form-spin 700ms linear infinite;
   }
 
+  .form-panel[data-state="loading"] #submit-label,
   .form-panel[data-state="loading"] .submit-arrow {
-    display: none;
+    visibility: hidden;
   }
 
   .form-panel[data-state="loading"] .submit-spinner {

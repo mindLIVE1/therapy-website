@@ -6,7 +6,7 @@ namespace TherapyWebsite\Contact;
 
 use PHPMailer\PHPMailer\PHPMailer;
 
-final class ContactMailer
+final class ContactMailer implements ContactDelivery
 {
     /** @param array<string, mixed> $config */
     public function __construct(private array $config)

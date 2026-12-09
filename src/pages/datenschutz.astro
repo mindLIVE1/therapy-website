@@ -8,7 +8,7 @@ const addr = isDemo ? "Musterstraße 1, 12345 Musterstadt" : "Wilmersdorfer Stra
   title="Datenschutzerklärung"
   description={`Informationen zum Datenschutz und zur Verarbeitung personenbezogener Daten auf der Website von ${site.name}.`}
   heading="Datenschutz&shy;erklärung"
-  updated="16. Juli 2026"
+  updated="6. Dezember 2026"
 >
   <p>
     <strong>Hinweis:</strong> Diese Datenschutzerklärung beschreibt die auf
@@ -108,7 +108,32 @@ const addr = isDemo ? "Musterstraße 1, 12345 Musterstadt" : "Wilmersdorfer Stra
     Verfügbarkeit des Formulars nach Art. 6 Abs. 1 lit. f DSGVO.
   </p>
 
-  <h3>5.3 Speicherung und Löschung</h3>
+  <h3 id="spamschutz">5.3 Schutz vor automatisierten Anfragen</h3>
+  <p>
+    Zum Schutz des Kontaktformulars vor automatisierten Spam-Anfragen verwenden
+    wir Cloudflare Turnstile von Cloudflare, Inc. Die Verbindung zu Cloudflare
+    wird erst aufgebaut, wenn Sie das ausgefüllte Formular absenden. Turnstile
+    verarbeitet dabei technische Verbindungs- und Browserdaten, insbesondere
+    die IP-Adresse, Browserinformationen und die aufgerufene Website, um
+    automatisierte Zugriffe zu erkennen.
+  </p>
+  <p>
+    Unser Server übermittelt zur Überprüfung ausschließlich den von Turnstile
+    erzeugten Sicherheitstoken und den serverseitigen Dienstschlüssel. Name,
+    E-Mail-Adresse, Telefonnummer, ausgewählte Therapieform und Nachricht werden
+    von unserem Formular nicht an die Turnstile-Prüfschnittstelle übermittelt.
+    Ohne erfolgreiche Prüfung wird keine Formular-E-Mail versendet. Alternativ
+    können Sie uns direkt per E-Mail kontaktieren.
+  </p>
+  <p>
+    Weitere Informationen zur Verarbeitung technischer Daten durch Cloudflare,
+    einschließlich der Zwecke und Rollen des Anbieters, finden Sie in den
+    <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Datenschutzhinweisen zu Turnstile</a>
+    und in der
+    <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Datenschutzerklärung von Cloudflare</a>.
+  </p>
+
+  <h3>5.4 Speicherung und Löschung</h3>
   <p>
     Die Anfrage wird als E-Mail im Praxispostfach gespeichert. Entsteht daraus
     keine Zusammenarbeit, werden die Anfrage und die dazugehörige

@@ -57,7 +57,12 @@ final class ContactSubmission
 
         $errors = [];
 
-        if ($name === '' || self::length($name) > 120 || self::hasHeaderBreak($name)) {
+        if (
+            $name === ''
+            || self::length($name) > 120
+            || self::hasHeaderBreak($name)
+            || self::containsNameLink($name)
+        ) {
             $errors['name'] = 'Bitte geben Sie einen gültigen Namen ein.';
         }
 
@@ -135,6 +140,20 @@ final class ContactSubmission
     private static function hasHeaderBreak(string $value): bool
     {
         return str_contains($value, "\r") || str_contains($value, "\n");
+    }
+
+    private static function containsNameLink(string $name): bool
+    {
+        if (preg_match('~https?://|www\.~i', $name) === 1) {
+            return true;
+        }
+
+        // Only reject bare domains when they occupy the entire name field.
+        // Spaces, initials, apostrophes and non-Latin names remain valid.
+        return preg_match(
+            '~^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+(?:[\p{L}]{2,63}|xn--[a-z0-9-]{2,59})(?::[0-9]{1,5})?(?:[/?#][^\s]*)?$~iu',
+            $name,
+        ) === 1;
     }
 
     private static function length(string $value): int

@@ -6,6 +6,8 @@
   "description": "Website der Praxis für Online-Psychotherapie, Paar- & Sexualtherapie – Elena Roehrborn",
   "scripts": {
     "dev": "astro dev",
+    "dev:contact": "node scripts/contact-preview.mjs",
+    "test:contact": "composer test && node scripts/test-contact-config.mjs && node scripts/test-contact-protection.mjs && node scripts/test-contact-preview.mjs",
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

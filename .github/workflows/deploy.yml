@@ -45,6 +45,9 @@ jobs:
           composer validate --strict
           find public/api server/contact -type f -name '*.php' -print0 | xargs -0 -n1 php -l
           composer test
+          node scripts/test-contact-config.mjs
+          node scripts/test-contact-protection.mjs
+          node scripts/test-contact-preview.mjs
 
       - name: Build website
         run: npm run build
@@ -56,6 +59,7 @@ jobs:
           PUBLIC_FORM_EMAIL: ${{ vars.CONTACT_FORM_EMAIL || 'formular@elena-roehrborn.de' }}
           PUBLIC_CONTACT_RECIPIENT_NAME: ${{ vars.CONTACT_RECIPIENT_NAME || 'Elena Roehrborn' }}
           PUBLIC_CONTACT_REPLY_WITHIN: ${{ vars.CONTACT_REPLY_WITHIN || 'innerhalb von zwei Werktagen' }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
       - name: Generate private contact configuration
         run: node scripts/generate-contact-config.mjs
@@ -70,6 +74,8 @@ jobs:
           SMTP_HOST: ${{ vars.SMTP_HOST || 'w021d308.kasserver.com' }}
           SMTP_FORM_PASSWORD: ${{ secrets.SMTP_FORM_PASSWORD }}
           SMTP_INFO_PASSWORD: ${{ secrets.SMTP_INFO_PASSWORD }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
 
       - name: Deploy website and private contact backend via FTPS
         shell: bash

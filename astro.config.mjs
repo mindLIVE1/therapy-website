@@ -21,5 +21,16 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Only the explicit contact-preview launcher supplies this loopback port.
+    // Ordinary builds and the ALL-INKL deployment have no development proxy.
+    server: {
+      strictPort: Boolean(process.env.CONTACT_PREVIEW_PHP_PORT),
+      proxy: process.env.CONTACT_PREVIEW_PHP_PORT
+        ? {
+            "/api/contact.php": `http://127.0.0.1:${Number(process.env.CONTACT_PREVIEW_PHP_PORT)}`,
+            "/__contact-preview": `http://127.0.0.1:${Number(process.env.CONTACT_PREVIEW_PHP_PORT)}`,
+          }
+        : undefined,
+    },
   },
 });

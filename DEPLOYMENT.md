@@ -19,6 +19,10 @@ Abgehakt = erledigt. Reihenfolge ist eine Empfehlung, keine Pflicht.
 
 - [x] **Kontaktformular** über den eigenen ALL-INKL-Webspace und die beiden
       Domain-Postfächer versenden; es wird kein externer Formulardienst genutzt.
+- [x] **Formular-Spamschutz** mit serverseitiger Turnstile-Prüfung, URL-Prüfung
+      im Namensfeld und fehlersicherer Versandbegrenzung implementieren.
+- [ ] Echte Turnstile-Schlüssel vor dem nächsten produktiven Deployment anlegen;
+      zunächst lokal gemäß [CONTACT-TESTING.md](CONTACT-TESTING.md) testen.
 - [ ] **Buchungslink** setzen: `bookingUrl` in `src/data/site.ts`
       (z. B. Calendly, Doctolib, eTermin). Aktuell springt der Button zum Kontaktformular (`#termin`).
 - [ ] Produktionstest: Anfrage kommt im `info`-Postfach an und neutrale
@@ -91,6 +95,7 @@ gehen und unter `Repository secrets` diese Secrets anlegen:
 | `FTP_PASSWORD` | Passwort des FTP-Zugangs |
 | `SMTP_FORM_PASSWORD` | Passwort des Formular-Postfachs |
 | `SMTP_INFO_PASSWORD` | Passwort des Praxispostfachs |
+| `TURNSTILE_SECRET_KEY` | Geheimer Schlüssel des produktiven Turnstile-Widgets |
 
 Keine Zugangsdaten in Dateien, Commits oder Workflow-Text eintragen. Der
 FTP-Benutzer muss auf den Account-Stamm zugreifen können. Der Workflow legt
@@ -115,11 +120,19 @@ absichtlich auf der Website beziehungsweise in versendeten E-Mails.
 | `SMTP_HOST` | `w021d308.kasserver.com` | SMTP-Server von ALL-INKL |
 | `CONTACT_FORM_ENABLED` | folgt dem Bearbeitungsmodus | Optionale separate Freigabe des PHP-Endpunkts, insbesondere für Tests |
 | `ENABLE_DEV_ROUTES` | `false` | Interne QA-Seiten in einem Vorschau-Build mitbauen; in Produktion immer `false` lassen |
+| `TURNSTILE_SITE_KEY` | keine | Öffentlicher Schlüssel des produktiven Turnstile-Widgets; wird als `PUBLIC_TURNSTILE_SITE_KEY` ins Frontend übernommen |
 
 Wenn eine Postfachadresse geändert wird, muss das entsprechende Postfach bei
 ALL-INKL existieren und das zugehörige Passwort weiterhin im passenden Secret
 `SMTP_FORM_PASSWORD` beziehungsweise `SMTP_INFO_PASSWORD` liegen. Eine Änderung
 an Variables oder Secrets wird erst mit einem neuen Deployment wirksam.
+
+Das Turnstile-Widget muss für `elena-roehrborn.de` und
+`www.elena-roehrborn.de` eingerichtet sein. Das Backend akzeptiert ausschließlich
+gültige Tokens für diese Hostnamen und die Aktion `contact`. Ohne echte
+Schlüssel wird bei aktiviertem Formular kein Deployment erzeugt. Die öffentlichen
+Cloudflare-Testschlüssel sind für die separate lokale Testumgebung bestimmt und
+werden vom Produktions-Konfigurationsgenerator grundsätzlich abgewiesen.
 
 #### 3. Ersten Deploy starten
 
@@ -190,35 +203,32 @@ daher weder auf dem Webspace noch in der Sitemap. Nur für einen bewusst
 geteilten Vorschau-Build kann `ENABLE_DEV_ROUTES=true` gesetzt werden. Die
 Variable bleibt beim regulären ALL-INKL-Deployment `false`.
 
-### Formular testen, während die Wartungsseite aktiv bleibt
-
-Für einen echten SMTP-Test kann die Wartungsseite aktiv bleiben:
-
-1. `PUBLIC_SITE_IN_PROGRESS=true` belassen.
-2. Repository-Variable `CONTACT_FORM_ENABLED=true` setzen.
-3. Den Deployment-Workflow manuell ausführen.
-4. Den folgenden Befehl lokal ausführen und `DEINE-TESTADRESSE` ersetzen:
+### Kontaktformular vor dem Deployment lokal testen
 
 ```bash
-curl 'https://elena-roehrborn.de/api/contact.php' \
-  --request POST \
-  --header 'Origin: https://elena-roehrborn.de' \
-  --header 'Content-Type: application/json' \
-  --data '{"name":"Technischer Test","email":"DEINE-TESTADRESSE","phone":"","topic":"unsicher","message":"Test des Kontaktformulars","consent":true,"website":""}'
+npm run dev:contact
 ```
 
-Erwartet wird `{"success":true,"confirmationSent":true}`. Danach müssen eine
-interne Formularnachricht im `info`-Postfach und eine Eingangsbestätigung an der
-Testadresse angekommen sein. Anschließend `CONTACT_FORM_ENABLED` wieder löschen
-und erneut deployen. Ohne diese Override-Variable folgt der Endpunkt automatisch
-dem Bearbeitungsmodus und liefert bei aktiver Wartungsseite wieder HTTP 503.
+Unter `http://127.0.0.1:4321/kontakt` läuft das Formular mit echtem PHP-Backend,
+simulierter Sicherheitsprüfung und einem lokalen Testpostfach. Es werden keine
+echten E-Mails verschickt. Mit `npm run dev:contact -- --reject` lässt sich
+zusätzlich eine serverseitige Ablehnung testen. Der ausdrücklich gewählte Modus
+`npm run dev:contact -- --cloudflare` prüft dagegen die echte Cloudflare-
+Integration mit öffentlichen Testschlüsseln und benötigt Internetzugriff.
+Anleitung und Testfälle: [CONTACT-TESTING.md](CONTACT-TESTING.md).
 
-Der `curl`-Test prüft den kompletten PHP-, SMTP- und Bestätigungsfluss. Die
-Animation und Bedienung des Formulars werden beim endgültigen Abschalten der
-Wartungsseite zusätzlich direkt im Browser getestet.
+Dieser Test benötigt keine ALL-INKL-Zugangsdaten und keinen Push auf `main`.
+Die lokale Testoberfläche liegt außerhalb des veröffentlichten Webroots und
+wird nicht zum Webspace übertragen.
 
-Für die lokale Entwicklung kann derselbe Wert in einer nicht eingecheckten
-`.env`-Datei gesetzt werden; `.env.example` dient als Vorlage.
+Nach einem späteren Deployment ist zusätzlich ein kurzer echter Versandtest
+über das Browserformular erforderlich: interne Anfrage im Praxispostfach und
+neutrale Bestätigung an einer eigenen Testadresse kontrollieren. Ein direkter
+`curl`-Aufruf ohne gültigen, frisch erzeugten Turnstile-Token wird absichtlich
+abgewiesen; Testschlüssel funktionieren nicht mit produktiven Schlüsseln.
+
+Der ALL-INKL-Postfachfilter wird separat im Webmail konfiguriert. Er ersetzt
+den Schutz vor dem Versand aus dem Kontaktformular nicht.
 
 ## Phase 6 — Optionale Ausbaustufen
 

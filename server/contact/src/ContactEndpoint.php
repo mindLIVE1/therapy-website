@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace TherapyWebsite\Contact;
 
 use JsonException;
+use RuntimeException;
 use Throwable;
 
 final class ContactEndpoint
@@ -12,8 +13,11 @@ final class ContactEndpoint
     private const MAXIMUM_BODY_BYTES = 16_384;
 
     /** @param array<string, mixed> $config */
-    public function __construct(private array $config)
-    {
+    public function __construct(
+        private array $config,
+        private ?ContactDelivery $mailer = null,
+        private ?TurnstileVerifier $turnstile = null,
+    ) {
     }
 
     public function handle(): void
@@ -85,7 +89,14 @@ final class ContactEndpoint
             ]);
         }
 
-        if (!$this->rateLimiter()->allows((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'))) {
+        try {
+            $allowed = $this->rateLimiter()->allows((string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+        } catch (RuntimeException $exception) {
+            error_log('[contact-form] rate_limit_unavailable');
+            $this->unavailable();
+        }
+
+        if (!$allowed) {
             header('Retry-After: 900');
             $this->respond(429, [
                 'success' => false,
@@ -103,7 +114,23 @@ final class ContactEndpoint
             ]);
         }
 
-        $mailer = new ContactMailer($this->config);
+        try {
+            $verifier = $this->turnstile ?? new TurnstileVerifier((array) ($this->config['turnstile'] ?? []));
+            $verified = $verifier->verify($this->text($payload, 'turnstileToken'));
+        } catch (RuntimeException $exception) {
+            error_log('[contact-form] turnstile_unavailable');
+            $this->unavailable();
+        }
+
+        if (!$verified) {
+            $this->respond(422, [
+                'success' => false,
+                'message' => 'Bitte bestätigen Sie den Spamschutz erneut.',
+                'errors' => ['turnstileToken' => 'Bitte bestätigen Sie den Spamschutz erneut.'],
+            ]);
+        }
+
+        $mailer = $this->mailer ?? new ContactMailer($this->config);
         try {
             $mailer->sendInternal($submission);
         } catch (Throwable $exception) {
@@ -157,14 +184,22 @@ final class ContactEndpoint
 
     private function rateLimiter(): RateLimiter
     {
-        $rateLimit = (array) $this->config['rateLimit'];
+        $rateLimit = (array) ($this->config['rateLimit'] ?? []);
 
         return new RateLimiter(
-            sys_get_temp_dir() . '/elena-contact-form',
-            (string) $rateLimit['secret'],
-            (int) $rateLimit['maximumAttempts'],
-            (int) $rateLimit['windowSeconds'],
+            (string) ($rateLimit['directory'] ?? sys_get_temp_dir() . '/elena-contact-form'),
+            (string) ($rateLimit['secret'] ?? ''),
+            (int) ($rateLimit['maximumAttempts'] ?? 0),
+            (int) ($rateLimit['windowSeconds'] ?? 0),
         );
+    }
+
+    private function unavailable(): never
+    {
+        $this->respond(503, [
+            'success' => false,
+            'message' => 'Das Formular ist vorübergehend nicht erreichbar. Bitte versuchen Sie es später erneut.',
+        ]);
     }
 
     /** @param array<string, mixed> $payload */

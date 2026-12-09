@@ -13,6 +13,21 @@ npm run build      # Produktions-Build nach ./dist
 npm run preview    # den Build lokal ansehen
 ```
 
+Das Kontaktformular lässt sich mit PHP-Backend und einem lokalen Testpostfach
+ohne ALL-INKL-Deployment ausprobieren:
+
+```bash
+npm run dev:contact
+```
+
+Danach `http://127.0.0.1:4321/kontakt` öffnen. E-Mails werden dabei nur lokal
+gespeichert und unter `http://127.0.0.1:4321/__contact-preview` angezeigt.
+Der Spamschutz wird standardmäßig offline simuliert; Cloudflare-Konto,
+Internetverbindung und SMTP-Zugangsdaten werden dafür nicht benötigt. Mit
+`npm run dev:contact -- --cloudflare` lässt sich zusätzlich die echte
+Cloudflare-Prüfschnittstelle mit öffentlichen Testschlüsseln testen. Eine
+ausführliche Testanleitung steht in [CONTACT-TESTING.md](CONTACT-TESTING.md).
+
 ## Designsystem
 
 - **Schriften:** Manrope (Überschriften) + Nunito Sans (Fließtext) – identisch

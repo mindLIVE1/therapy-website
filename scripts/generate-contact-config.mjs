@@ -26,6 +26,25 @@ function emailSetting(name, fallback) {
   return value;
 }
 
+function turnstileKey(name, requiredForForm) {
+  const value = process.env[name]?.trim() || "";
+  if (!value) {
+    if (requiredForForm) {
+      throw new Error(`Required deployment value ${name} is missing.`);
+    }
+    return "";
+  }
+
+  // Cloudflare's public dummy keys must never reach the production form.
+  if (/^[123]x0{18,}[A-Z]{2}$/.test(value)) {
+    throw new Error(`Deployment value ${name} is a test key; use a production Turnstile key.`);
+  }
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(value)) {
+    throw new Error(`Deployment value ${name} is invalid.`);
+  }
+  return value;
+}
+
 const maintenanceValue = (process.env.SITE_IN_PROGRESS || "true").toLowerCase();
 if (!new Set(["true", "false"]).has(maintenanceValue)) {
   throw new Error("SITE_IN_PROGRESS must be either true or false.");
@@ -39,6 +58,12 @@ if (!new Set(["true", "false"]).has(formEnabledValue)) {
   throw new Error("CONTACT_FORM_ENABLED must be either true or false.");
 }
 
+const formEnabled = formEnabledValue === "true";
+// Validate the public key alongside the secret so that an active backend cannot
+// be deployed with a page that has no working challenge.
+turnstileKey("TURNSTILE_SITE_KEY", formEnabled);
+const turnstileSecretKey = turnstileKey("TURNSTILE_SECRET_KEY", formEnabled);
+
 const formEmail = emailSetting(
   "SMTP_FORM_USERNAME",
   "formular@elena-roehrborn.de",
@@ -49,7 +74,7 @@ const infoEmail = emailSetting(
 );
 
 const config = {
-  enabled: formEnabledValue === "true",
+  enabled: formEnabled,
   allowedOrigins: [
     "https://elena-roehrborn.de",
     "https://www.elena-roehrborn.de",
@@ -82,6 +107,11 @@ const config = {
     secret: randomBytes(32).toString("hex"),
     maximumAttempts: 5,
     windowSeconds: 15 * 60,
+  },
+  turnstile: {
+    secretKey: turnstileSecretKey,
+    hostnames: ["elena-roehrborn.de", "www.elena-roehrborn.de"],
+    action: "contact",
   },
 };
 
